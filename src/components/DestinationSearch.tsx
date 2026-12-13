@@ -167,7 +167,7 @@ export function DestinationSearch({
               No matching Paris place, restaurant, or station found. Try a restaurant, Metro station, landmark, or street address.
             </div>
           ) : (
-            <ul className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+            <ul className="max-h-80 overflow-y-auto divide-y divide-slate-100">
               {suggestions.map((place, idx) => {
                 const isActive = idx === highlightedIdx;
                 return (

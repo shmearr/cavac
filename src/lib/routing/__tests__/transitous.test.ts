@@ -187,7 +187,7 @@ describe('Photon OSM mapping & category formatting', () => {
 });
 
 describe('mergeAndRankPlaceSuggestions', () => {
-  it('ranks Photon restaurant above low-score BAN street and deduplicates Transitous duplicate', () => {
+  it('ranks Photon restaurant first, deduplicates Transitous duplicate, and prunes off-topic weak BAN street', () => {
     const photonRestaurant: PlaceSuggestion = {
       id: 'ph-1',
       name: 'Bouillon Chartier',
@@ -224,9 +224,164 @@ describe('mergeAndRankPlaceSuggestions', () => {
       ban: [{ place: weakBanStreet, score: 0.46 }],
     });
 
+    expect(merged).toHaveLength(1);
     expect(merged[0].id).toBe('ph-1');
-    expect(merged.some((p) => p.id === 'tr-1')).toBe(false);
-    expect(merged[1].id).toBe('ban-1');
+  });
+
+  it('matches across name + subtitle so "Idam Versailles" puts Idam in Versailles #1 and drops unrelated Versailles stations', () => {
+    const idamVersailles: PlaceSuggestion = {
+      id: 'ph-idam-versailles',
+      name: 'Idam',
+      subtitle: 'Restaurant · Rue au Pain, 78000 Versailles',
+      lat: 48.8061,
+      lon: 2.1312,
+      kind: 'place',
+      source: 'photon',
+      category: 'Restaurant',
+    };
+    const porteDeVersailles: PlaceSuggestion = {
+      id: 'tr-porte-versailles',
+      name: 'Porte de Versailles',
+      subtitle: 'Paris 15e Arrondissement, 75015',
+      lat: 48.8325,
+      lon: 2.2878,
+      kind: 'station',
+      source: 'transitous',
+    };
+    const versaillesChantiers: PlaceSuggestion = {
+      id: 'tr-versailles-chantiers',
+      name: 'Versailles Chantiers',
+      subtitle: 'Chantiers, Versailles, 78000',
+      lat: 48.7958,
+      lon: 2.1359,
+      kind: 'station',
+      source: 'transitous',
+    };
+
+    const merged = mergeAndRankPlaceSuggestions('Idam Versailles', {
+      transitous: [
+        { place: porteDeVersailles, modes: ['SUBWAY', 'TRAM'], importance: 6 },
+        { place: versaillesChantiers, modes: ['REGIONAL_RAIL'], importance: 6 },
+      ],
+      photon: [idamVersailles],
+      ban: [],
+    });
+
+    expect(merged).toHaveLength(1);
+    expect(merged[0].id).toBe('ph-idam-versailles');
+  });
+
+  it('prunes fuzzy typo noise (Idem, idzm, IDM) when exact matches exist for "idam"', () => {
+    const idamParis: PlaceSuggestion = {
+      id: 'ph-idam-paris',
+      name: 'IDAM',
+      subtitle: 'Restaurant · Rue Beaugrenelle, 75015 Paris',
+      lat: 48.8475,
+      lon: 2.2855,
+      kind: 'place',
+      source: 'photon',
+      category: 'Restaurant',
+    };
+    const idamVersailles: PlaceSuggestion = {
+      id: 'ph-idam-versailles',
+      name: 'Idam',
+      subtitle: 'Restaurant · Rue au Pain, 78000 Versailles',
+      lat: 48.8061,
+      lon: 2.1312,
+      kind: 'place',
+      source: 'photon',
+      category: 'Restaurant',
+    };
+    const fuzzyIdem: PlaceSuggestion = {
+      id: 'ph-idem',
+      name: 'Idem',
+      subtitle: "Rue d'Assas, 75006 Paris",
+      lat: 48.8418,
+      lon: 2.3352,
+      kind: 'place',
+      source: 'photon',
+    };
+    const fuzzyIdm: PlaceSuggestion = {
+      id: 'ph-idm',
+      name: 'IDM',
+      subtitle: 'Shop · 8 Rue Française, 75001 Paris',
+      lat: 48.8644,
+      lon: 2.3478,
+      kind: 'place',
+      source: 'photon',
+      category: 'Shop',
+    };
+
+    const merged = mergeAndRankPlaceSuggestions('idam', {
+      transitous: [],
+      photon: [idamParis, idamVersailles, fuzzyIdem, fuzzyIdm],
+      ban: [],
+    });
+
+    expect(merged.map((p) => p.id)).toEqual(['ph-idam-paris', 'ph-idam-versailles']);
+  });
+
+  it('ranks rail/metro hubs above far-out rural bus stops and rural BAN hamlets', () => {
+    const chateletMetro: PlaceSuggestion = {
+      id: 'tr-chatelet-metro',
+      name: 'Châtelet - Les Halles',
+      subtitle: 'Paris 1er Arrondissement, 75001',
+      lat: 48.8617,
+      lon: 2.347,
+      kind: 'station',
+      source: 'transitous',
+    };
+    const ruralBusStop: PlaceSuggestion = {
+      id: 'tr-rural-bus',
+      name: 'Châtelet',
+      subtitle: 'Montereau-Fault-Yonne, Provins, 77130',
+      lat: 48.3837,
+      lon: 2.9441,
+      kind: 'station',
+      source: 'transitous',
+    };
+
+    const merged = mergeAndRankPlaceSuggestions('Chatelet', {
+      transitous: [
+        { place: ruralBusStop, modes: ['BUS'], importance: 0 },
+        { place: chateletMetro, modes: ['SUBWAY', 'REGIONAL_RAIL'], importance: 6 },
+      ],
+      photon: [],
+      ban: [],
+    });
+
+    expect(merged[0].id).toBe('tr-chatelet-metro');
+  });
+
+  it('filters out OSM boundary/political cantons like Versailles-2 in mapPhotonFeature', () => {
+    const canton = mapPhotonFeature({
+      geometry: { coordinates: [2.1701, 48.7796] },
+      properties: {
+        osm_key: 'boundary',
+        osm_value: 'political',
+        type: 'other',
+        name: 'Versailles-2',
+        city: 'Jouy-en-Josas',
+        postcode: '78350',
+        state: 'Île-de-France',
+        countrycode: 'FR',
+      },
+    });
+    const adminDup = mapPhotonFeature({
+      geometry: { coordinates: [2.0932, 48.7954] },
+      properties: {
+        osm_key: 'boundary',
+        osm_value: 'administrative',
+        type: 'city',
+        name: 'Versailles',
+        county: 'Yvelines',
+        state: 'Île-de-France',
+        countrycode: 'FR',
+      },
+    });
+
+    expect(canton).toBeNull();
+    expect(adminDup).toBeNull();
   });
 
   it('keeps Transitous canonical station ahead of Photon railway stop', () => {
@@ -282,9 +437,106 @@ describe('mergeAndRankPlaceSuggestions', () => {
     const merged = mergeAndRankPlaceSuggestions('15 rue de Rivoli', {
       transitous: [],
       photon: [photonPoi],
-      ban: [{ place: banAddress, score: 0.92 }],
+      ban: [{ place: banAddress, score: 0.92, banType: 'housenumber' }],
     });
 
     expect(merged[0].id).toBe('ban-rivoli');
+  });
+
+  it('ignores English stopwords like "the" so "The Moose Paris" does not surface "Rose Thé"', () => {
+    const theMoose: PlaceSuggestion = {
+      id: 'tr-moose',
+      name: 'The Moose Bar',
+      subtitle: "Bar · Quartier de l'Odéon, Paris 6e Arrondissement",
+      lat: 48.8515,
+      lon: 2.3379,
+      kind: 'place',
+      source: 'transitous',
+      category: 'Bar',
+    };
+    const roseThe: PlaceSuggestion = {
+      id: 'tr-rose-the',
+      name: 'Rose Thé',
+      subtitle: 'Café · Quartier Sainte-Marguerite, Paris 11e Arrondissement, 75011',
+      lat: 48.852,
+      lon: 2.382,
+      kind: 'place',
+      source: 'transitous',
+      category: 'Café',
+    };
+
+    const merged = mergeAndRankPlaceSuggestions('The Moose Paris', {
+      transitous: [theMoose, roseThe],
+      photon: [],
+      ban: [],
+    });
+
+    expect(merged.map((p) => p.id)).toEqual(['tr-moose']);
+  });
+
+  it('prefers primary venue name match on partial multi-word queries ("Corcoran\'s Clichy")', () => {
+    const corcorans: PlaceSuggestion = {
+      id: 'tr-corcorans',
+      name: "Corcoran's Irish Pub",
+      subtitle: 'Bar · Quartier des Grandes-Carrières, Paris 18e Arrondissement, 75018',
+      lat: 48.8842,
+      lon: 2.3274,
+      kind: 'place',
+      source: 'transitous',
+      category: 'Bar',
+    };
+    const porteDeClichy: PlaceSuggestion = {
+      id: 'tr-porte-clichy',
+      name: 'Porte de Clichy',
+      subtitle: 'Quartier des Épinettes, Paris 17e Arrondissement',
+      lat: 48.8944,
+      lon: 2.3133,
+      kind: 'station',
+      source: 'transitous',
+    };
+
+    const merged = mergeAndRankPlaceSuggestions("Corcoran's Clichy", {
+      transitous: [
+        { place: porteDeClichy, modes: ['SUBWAY', 'REGIONAL_RAIL'], importance: 6 },
+        { place: corcorans },
+      ],
+      photon: [],
+      ban: [],
+    });
+
+    expect(merged[0].id).toBe('tr-corcorans');
+  });
+
+  it('prefers exact whole-word venue match ("Olympia Bruno Coquatrix") over prefix-only match ("Olympiades")', () => {
+    const olympia: PlaceSuggestion = {
+      id: 'tr-olympia',
+      name: 'Olympia Bruno Coquatrix',
+      subtitle: "Venue · Quartier de la Chaussée-d'Antin, Paris 9e Arrondissement, 75009",
+      lat: 48.8702,
+      lon: 2.3284,
+      kind: 'place',
+      source: 'transitous',
+      category: 'Venue',
+    };
+    const olympiades: PlaceSuggestion = {
+      id: 'tr-olympiades',
+      name: 'Olympiades',
+      subtitle: 'Quartier de la Gare, Paris 13e Arrondissement, 75013',
+      lat: 48.8269,
+      lon: 2.3672,
+      kind: 'station',
+      source: 'transitous',
+    };
+
+    const merged = mergeAndRankPlaceSuggestions('Olympia Paris', {
+      transitous: [
+        { place: olympiades, modes: ['SUBWAY'], importance: 4 },
+        { place: olympia },
+      ],
+      photon: [],
+      ban: [],
+    });
+
+    expect(merged[0].id).toBe('tr-olympia');
   });
 });
