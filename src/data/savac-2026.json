@@ -1,0 +1,104 @@
+{
+  "version": "2026.1",
+  "sourceName": "Planning SAVAC-2026.pdf",
+  "updatedAt": "2026-01-01T00:00:00Z",
+  "campus": {
+    "name": "HEC Paris Campus",
+    "address": "1 Rue de la Libération, 78350 Jouy-en-Josas",
+    "lat": 48.757325,
+    "lon": 2.169014
+  },
+  "hubs": {
+    "pont-de-sevres": {
+      "id": "pont-de-sevres",
+      "name": "Pont de Sèvres",
+      "shortName": "Pont de Sèvres",
+      "address": "122 Avenue du Général Leclerc, 92100 Boulogne-Billancourt",
+      "stopNote": "At Bus N61 stop, in front of Darty",
+      "lat": 48.830585,
+      "lon": 2.232356,
+      "googleMapsUrl": "https://maps.app.goo.gl/dgpYDnb1EZD9pi2m9",
+      "transitConnections": ["M9", "T2"],
+      "nominalMinMinutes": 35,
+      "nominalMaxMinutes": 40
+    },
+    "massy": {
+      "id": "massy",
+      "name": "Massy Palaiseau",
+      "shortName": "Massy",
+      "address": "3 Place Pierre Semard, 91300 Massy",
+      "stopNote": "Massy Palaiseau Station, 3 Place Pierre Semard",
+      "lat": 48.724795,
+      "lon": 2.255922,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=48.724795,2.255922",
+      "transitConnections": ["RER B", "RER C", "T12"],
+      "nominalMinMinutes": 30,
+      "nominalMaxMinutes": 30
+    },
+    "denfert-rochereau": {
+      "id": "denfert-rochereau",
+      "name": "Paris Denfert-Rochereau",
+      "shortName": "Denfert-Rochereau",
+      "address": "2 Avenue du Colonel Rol-Tanguy, 75014 Paris",
+      "stopNote": "2 Avenue du Colonel Rol-Tanguy, Paris 14e",
+      "lat": 48.834221,
+      "lon": 2.332055,
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=48.834221,2.332055",
+      "transitConnections": ["M4", "M6", "RER B"],
+      "nominalMinMinutes": 35,
+      "nominalMaxMinutes": 40
+    }
+  },
+  "departures": [
+    { "id": "wk-pds-c2h-0750", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "07:50", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-c2h-0900", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "09:00", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-c2h-0915", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "09:15", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-c2h-1650", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "16:50", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-c2h-1740", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "17:40", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-c2h-1815", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "18:15", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-c2h-1945", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "19:45", "nominalDurationMinutes": 38 },
+
+    { "id": "wk-pds-h2c-0715", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "07:15", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-h2c-0815", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "08:15", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-h2c-0835", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "08:35", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-h2c-1740", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "17:40", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-h2c-1825", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "18:25", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-h2c-1900", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "19:00", "nominalDurationMinutes": 38 },
+    { "id": "wk-pds-h2c-2025", "hubId": "pont-de-sevres", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "20:25", "nominalDurationMinutes": 38 },
+
+    { "id": "wk-msy-c2h-0745", "hubId": "massy", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "07:45", "nominalArrivalTime": "08:15", "nominalDurationMinutes": 30 },
+    { "id": "wk-msy-c2h-0855", "hubId": "massy", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "08:55", "nominalArrivalTime": "09:25", "nominalDurationMinutes": 30 },
+    { "id": "wk-msy-c2h-1735", "hubId": "massy", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "17:35", "nominalArrivalTime": "18:05", "nominalDurationMinutes": 30 },
+    { "id": "wk-msy-c2h-1845", "hubId": "massy", "servicePeriod": "weekday", "direction": "campus-to-hub", "departureTime": "18:45", "nominalArrivalTime": "19:15", "nominalDurationMinutes": 30 },
+
+    { "id": "wk-msy-h2c-0710", "hubId": "massy", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "07:10", "nominalArrivalTime": "07:40", "nominalDurationMinutes": 30 },
+    { "id": "wk-msy-h2c-0820", "hubId": "massy", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "08:20", "nominalArrivalTime": "08:50", "nominalDurationMinutes": 30 },
+    { "id": "wk-msy-h2c-1810", "hubId": "massy", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "18:10", "nominalArrivalTime": "18:40", "nominalDurationMinutes": 30 },
+    { "id": "wk-msy-h2c-1920", "hubId": "massy", "servicePeriod": "weekday", "direction": "hub-to-campus", "departureTime": "19:20", "nominalArrivalTime": "19:50", "nominalDurationMinutes": 30 },
+
+    { "id": "sat-dnr-c2h-0930", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "campus-to-hub", "departureTime": "09:30", "nominalDurationMinutes": 38 },
+    { "id": "sat-dnr-c2h-1130", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "campus-to-hub", "departureTime": "11:30", "nominalDurationMinutes": 38 },
+    { "id": "sat-dnr-c2h-1800", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "campus-to-hub", "departureTime": "18:00", "nominalDurationMinutes": 38 },
+    { "id": "sat-dnr-c2h-2140", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "campus-to-hub", "departureTime": "21:40", "nominalDurationMinutes": 38 },
+
+    { "id": "sat-dnr-h2c-1030", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "hub-to-campus", "departureTime": "10:30", "nominalDurationMinutes": 38 },
+    { "id": "sat-dnr-h2c-1230", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "hub-to-campus", "departureTime": "12:30", "nominalDurationMinutes": 38 },
+    { "id": "sat-dnr-h2c-1900", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "hub-to-campus", "departureTime": "19:00", "nominalDurationMinutes": 38 },
+    { "id": "sat-dnr-h2c-2230", "hubId": "denfert-rochereau", "servicePeriod": "saturday", "direction": "hub-to-campus", "departureTime": "22:30", "nominalDurationMinutes": 38 },
+
+    { "id": "sun-dnr-c2h-0930", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "campus-to-hub", "departureTime": "09:30", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-c2h-1130", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "campus-to-hub", "departureTime": "11:30", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-c2h-1900", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "campus-to-hub", "departureTime": "19:00", "nominalDurationMinutes": 38 },
+
+    { "id": "sun-dnr-h2c-1030", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "hub-to-campus", "departureTime": "10:30", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-h2c-1230", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "hub-to-campus", "departureTime": "12:30", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-h2c-1800", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "hub-to-campus", "departureTime": "18:00", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-h2c-2000", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "hub-to-campus", "departureTime": "20:00", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-h2c-2140", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "hub-to-campus", "departureTime": "21:40", "nominalDurationMinutes": 38 },
+    { "id": "sun-dnr-h2c-2320", "hubId": "denfert-rochereau", "servicePeriod": "sunday-holiday", "direction": "hub-to-campus", "departureTime": "23:20", "nominalDurationMinutes": 38 },
+
+    { "id": "ngt-dnr-h2c-0000", "hubId": "denfert-rochereau", "servicePeriod": "friday-saturday-night", "direction": "hub-to-campus", "departureTime": "00:00", "nominalArrivalTime": "00:40", "nominalDurationMinutes": 40 },
+    { "id": "ngt-dnr-h2c-0130", "hubId": "denfert-rochereau", "servicePeriod": "friday-saturday-night", "direction": "hub-to-campus", "departureTime": "01:30", "nominalArrivalTime": "02:10", "nominalDurationMinutes": 40 },
+    { "id": "ngt-dnr-h2c-0300", "hubId": "denfert-rochereau", "servicePeriod": "friday-saturday-night", "direction": "hub-to-campus", "departureTime": "03:00", "nominalArrivalTime": "03:40", "nominalDurationMinutes": 40 }
+  ]
+}
