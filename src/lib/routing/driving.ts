@@ -85,7 +85,9 @@ export function getParisTrafficMultiplier(departureDate: Date): number {
   }
 
   // Weekend / French public holiday: light to moderate daytime traffic
-  if (serviceDay.serviceType !== 'weekday') {
+  const isWeekendOrHoliday =
+    serviceDay.dayOfWeek === 0 || serviceDay.dayOfWeek === 6 || serviceDay.holidayName !== null;
+  if (isWeekendOrHoliday) {
     if (hourFloat >= 11 && hourFloat <= 20) return 1.18;
     return 1.08;
   }

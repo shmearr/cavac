@@ -34,6 +34,16 @@ describe('Live car driving duration estimator', () => {
     );
   });
 
+  it('keeps weekday rush-hour traffic on Winter Break weekdays while applying holiday/weekend traffic on Christmas & Sundays', () => {
+    const breakMondayRush = parisWallClockToDate('2026-12-21', '17:00'); // Monday during Winter Break
+    const christmasAfternoon = parisWallClockToDate('2026-12-25', '17:00'); // Friday, Noël
+    const breakSundayAfternoon = parisWallClockToDate('2026-12-20', '17:00'); // Sunday during Winter Break
+
+    expect(getParisTrafficMultiplier(breakMondayRush)).toBe(1.65);
+    expect(getParisTrafficMultiplier(christmasAfternoon)).toBe(1.18);
+    expect(getParisTrafficMultiplier(breakSundayAfternoon)).toBe(1.18);
+  });
+
   it('uses Google Maps Routes API TRAFFIC_AWARE without caching when GOOGLE_MAPS_API_KEY is configured', async () => {
     process.env.GOOGLE_MAPS_API_KEY = 'test-google-key';
 

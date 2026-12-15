@@ -58,6 +58,8 @@ function makeEntryId(
     saturday: 'sat',
     'sunday-holiday': 'sun',
     'friday-saturday-night': 'ngt',
+    special: 'spc',
+    'special-night': 'spn',
   };
   const hubPrefix: Record<HubId, string> = {
     'pont-de-sevres': 'pds',
@@ -227,6 +229,8 @@ export function parseSavacScheduleText(
     saturday: 0,
     'sunday-holiday': 0,
     'friday-saturday-night': 0,
+    special: 0,
+    'special-night': 0,
   };
 
   for (const dep of departures) {

@@ -143,4 +143,49 @@ describe('Multimodal planner sanity filters & Arrive By mode', () => {
     expect(res.savacUnavailableReason).toContain('09:15');
     expect(res.verdict.winner).toBe('public-transit');
   });
+
+  it('uses Winter Break Denfert-Rochereau schedule (snowflake) on Mon Dec 21', async () => {
+    mockedPlanTransit.mockImplementation(async ({ from }) => {
+      if (from.name.includes('Denfert')) {
+        // 11:00 shuttle (+50m drive = 11:50 + 4m = 11:54) -> RER B to CDG arrives 12:45
+        return [
+          {
+            startTimeIso: parisWallClockToDate('2026-12-21', '11:56').toISOString(),
+            endTimeIso: parisWallClockToDate('2026-12-21', '12:45').toISOString(),
+            durationSeconds: 49 * 60,
+            walkSeconds: 5 * 60,
+            transfers: 0,
+            legs: [],
+          },
+        ];
+      }
+      // Pure public transit from campus: 10:50 -> 13:05
+      return [
+        {
+          startTimeIso: parisWallClockToDate('2026-12-21', '10:50').toISOString(),
+          endTimeIso: parisWallClockToDate('2026-12-21', '13:05').toISOString(),
+          durationSeconds: 135 * 60,
+          walkSeconds: 12 * 60,
+          transfers: 2,
+          legs: [],
+        },
+      ];
+    });
+
+    const res = await planMultimodalRoutes({
+      destination: CDG_T1,
+      direction: 'campus-to-paris',
+      timeType: 'depart-at',
+      departureTimeIso: parisWallClockToDate('2026-12-21', '10:40').toISOString(),
+    });
+
+    expect(res.serviceDay.serviceType).toBe('special');
+    expect(res.serviceDay.specialPeriodShortLabel).toBe('Winter Break');
+    expect(res.serviceDay.specialPeriodIcon).toBe('snowflake');
+    expect(res.serviceDay.activeHubs).toEqual(['denfert-rochereau']);
+    expect(res.savacOptions).toHaveLength(1);
+    expect(res.savacOptions[0].hub.id).toBe('denfert-rochereau');
+    expect(res.savacOptions[0].shuttle.effectiveDepartureTime).toBe('11:00');
+    expect(res.verdict.winner).toBe('savac');
+  });
 });

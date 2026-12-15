@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import type { RoutePlanResponse } from '@/lib/routing/types';
 import { formatParisTime } from '@/lib/ui/format';
 import { PureTransitItineraryCard, SavacItineraryCard } from './ItineraryCard';
-import { AlertTriangle, Bus, CheckCircle2, TrainFront } from 'lucide-react';
+import { AlertTriangle, Bus, CheckCircle2, Snowflake, TrainFront } from 'lucide-react';
 
 interface ComparisonViewProps {
   data: RoutePlanResponse;
@@ -147,24 +147,37 @@ export function ComparisonView({ data, onOpenSavacManager }: ComparisonViewProps
                 <h3 className="text-sm font-extrabold text-slate-900">
                   SAVAC Shuttle + Paris Transit
                 </h3>
-                <p className="text-xs text-slate-500">
-                  {data.serviceDay.serviceType === 'weekday'
-                    ? 'Weekday'
-                    : data.serviceDay.serviceType === 'saturday'
-                      ? 'Saturday'
-                      : data.serviceDay.holidayName
-                        ? 'Bank holiday'
-                        : 'Sunday'}{' '}
-                  ·{' '}
-                  {data.serviceDay.activeHubs
-                    .map((h) =>
-                      h === 'pont-de-sevres'
-                        ? 'Pont de Sèvres'
-                        : h === 'massy'
-                          ? 'Massy'
-                          : 'Denfert'
-                    )
-                    .join(' & ')}
+                <p className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+                  {data.serviceDay.serviceType === 'special' ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-1.5 py-0.5 text-[11px] font-bold text-sky-800 border border-sky-200">
+                      {data.serviceDay.specialPeriodIcon === 'snowflake' && (
+                        <Snowflake className="h-3 w-3 shrink-0 text-sky-600" />
+                      )}
+                      {data.serviceDay.specialPeriodShortLabel ?? data.serviceDay.serviceLabel}
+                    </span>
+                  ) : (
+                    <span>
+                      {data.serviceDay.serviceType === 'weekday'
+                        ? 'Weekday'
+                        : data.serviceDay.serviceType === 'saturday'
+                          ? 'Saturday'
+                          : data.serviceDay.holidayName
+                            ? 'Bank holiday'
+                            : 'Sunday'}
+                    </span>
+                  )}
+                  <span>·</span>
+                  <span>
+                    {data.serviceDay.activeHubs
+                      .map((h) =>
+                        h === 'pont-de-sevres'
+                          ? 'Pont de Sèvres'
+                          : h === 'massy'
+                            ? 'Massy'
+                            : 'Denfert'
+                      )
+                      .join(' & ')}
+                  </span>
                 </p>
               </div>
             </div>

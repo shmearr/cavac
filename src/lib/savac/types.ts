@@ -8,7 +8,32 @@ export type ServicePeriod =
   | 'weekday'
   | 'saturday'
   | 'sunday-holiday'
-  | 'friday-saturday-night';
+  | 'friday-saturday-night'
+  | 'special'
+  | 'special-night';
+
+export type SpecialPeriodIcon = 'snowflake' | 'sun' | 'calendar';
+
+export interface SpecialNightOverride {
+  /** Europe/Paris calendar date (YYYY-MM-DD) of the evening before post-midnight departures (e.g. '2026-12-31' for Jan 1 early-morning shuttles). */
+  nightOfDate: string;
+  label: string;
+  departures: SavacDepartureEntry[];
+}
+
+export interface SpecialSchedulePeriod {
+  id: string;
+  label: string;
+  shortLabel: string;
+  icon?: SpecialPeriodIcon;
+  startDate: string; // Inclusive YYYY-MM-DD in Europe/Paris
+  endDate: string; // Inclusive YYYY-MM-DD in Europe/Paris
+  activeHubs: HubId[];
+  replacesRegularNightService?: boolean;
+  note?: string;
+  departures: SavacDepartureEntry[];
+  nightOverrides?: SpecialNightOverride[];
+}
 
 export interface GeoPoint {
   lat: number;
@@ -48,6 +73,7 @@ export interface SavacScheduleData {
   campus: GeoPoint;
   hubs: Record<HubId, SavacHub>;
   departures: SavacDepartureEntry[];
+  specialPeriods?: SpecialSchedulePeriod[];
 }
 
 export interface DepartureOverride {
@@ -77,12 +103,18 @@ export interface ServiceDayInfo {
   parisDate: string; // YYYY-MM-DD
   dayOfWeek: number; // 0 = Sun ... 6 = Sat
   dayName: string;
-  serviceType: 'weekday' | 'saturday' | 'sunday-holiday';
+  serviceType: 'weekday' | 'saturday' | 'sunday-holiday' | 'special';
   serviceLabel: string;
   holidayName: string | null;
   activeHubs: HubId[];
-  hasNightServiceTonight: boolean; // Fri night or Sat night post-midnight return
-  hasEarlyMorningNightService: boolean; // Sat 00:00-03:00 or Sun 00:00-03:00
+  hasNightServiceTonight: boolean; // Fri night, Sat night, or special night override post-midnight return
+  hasEarlyMorningNightService: boolean; // Early-morning post-midnight return from previous night
+  specialPeriodId?: string;
+  specialPeriodLabel?: string;
+  specialPeriodShortLabel?: string;
+  specialPeriodIcon?: SpecialPeriodIcon;
+  specialPeriodDateRange?: { startDate: string; endDate: string };
+  specialPeriodNote?: string;
 }
 
 export interface ResolvedShuttle {

@@ -23,6 +23,7 @@ import {
   Loader2,
   MapPin,
   RefreshCw,
+  Snowflake,
   Sparkles,
 } from 'lucide-react';
 
@@ -192,6 +193,14 @@ export function RoutePlannerApp({ initialTimeIso }: RoutePlannerAppProps) {
                 <Calendar className="h-3.5 w-3.5 text-sky-300" />
                 Today · {todayServiceDay.dayName.slice(0, 3)}, {todayParisParts.dateStr}
               </span>
+              {todayServiceDay.serviceType === 'special' && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-cyan-400/25 px-2 py-0.5 text-[11px] font-bold text-cyan-100 ring-1 ring-cyan-300/40">
+                  {todayServiceDay.specialPeriodIcon === 'snowflake' && (
+                    <Snowflake className="h-3 w-3 shrink-0 text-cyan-200" />
+                  )}
+                  {todayServiceDay.specialPeriodShortLabel ?? todayServiceDay.serviceLabel}
+                </span>
+              )}
               <span className="inline-flex items-center rounded-full bg-sky-400/20 px-2 py-0.5 text-[11px] font-bold text-sky-100">
                 {todayServiceDay.activeHubs
                   .map((h) =>

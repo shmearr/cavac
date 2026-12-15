@@ -7,6 +7,8 @@ import type {
   SavacScheduleData,
   ServiceDayInfo,
   ShuttleDirection,
+  SpecialNightOverride,
+  SpecialSchedulePeriod,
 } from './types';
 
 export const PARIS_TZ = 'Europe/Paris';
@@ -142,12 +144,94 @@ export function getDayOfWeek(dateStr: string): number {
 }
 
 /**
+ * Find the active special schedule period (e.g., Winter Break) for a given Europe/Paris date, if any.
+ */
+export function findSpecialPeriod(
+  parisDateStr: string,
+  schedule: SavacScheduleData = DEFAULT_SAVAC_SCHEDULE
+): SpecialSchedulePeriod | null {
+  const periods = schedule.specialPeriods;
+  if (!periods?.length) return null;
+  return periods.find((p) => parisDateStr >= p.startDate && parisDateStr <= p.endDate) ?? null;
+}
+
+/**
+ * Find a date-specific special post-midnight night override (e.g., New Year's Eve) by the evening date.
+ */
+function findSpecialNightOverride(
+  nightOfDate: string,
+  schedule: SavacScheduleData = DEFAULT_SAVAC_SCHEDULE
+): SpecialNightOverride | null {
+  const periods = schedule.specialPeriods;
+  if (!periods?.length) return null;
+  for (const period of periods) {
+    const match = period.nightOverrides?.find((o) => o.nightOfDate === nightOfDate);
+    if (match) return match;
+  }
+  return null;
+}
+
+/**
+ * Whether regular Friday/Saturday post-midnight night shuttles operate for the night starting on `nightOfDate`.
+ */
+function hasRegularNightServiceForNightOf(
+  nightOfDate: string,
+  schedule: SavacScheduleData = DEFAULT_SAVAC_SCHEDULE
+): boolean {
+  const special = findSpecialPeriod(nightOfDate, schedule);
+  if (special?.replacesRegularNightService) {
+    return false;
+  }
+  const dow = getDayOfWeek(nightOfDate);
+  const holiday = getFrenchHolidayName(nightOfDate);
+  if (dow === 0 || holiday !== null) {
+    return false;
+  }
+  return dow === 5 || dow === 6;
+}
+
+/**
  * Determine which SAVAC service schedule applies on a given Europe/Paris date (YYYY-MM-DD).
  */
-export function getServiceDayInfo(parisDateStr: string): ServiceDayInfo {
+export function getServiceDayInfo(
+  parisDateStr: string,
+  schedule: SavacScheduleData = DEFAULT_SAVAC_SCHEDULE
+): ServiceDayInfo {
   const dayOfWeek = getDayOfWeek(parisDateStr);
   const dayName = DAY_NAMES[dayOfWeek];
   const holidayName = getFrenchHolidayName(parisDateStr);
+  const prevDate = addCalendarDays(parisDateStr, -1);
+
+  const tonightSpecialNight = findSpecialNightOverride(parisDateStr, schedule);
+  const earlyMorningSpecialNight = findSpecialNightOverride(prevDate, schedule);
+  const hasNightServiceTonight =
+    Boolean(tonightSpecialNight) || hasRegularNightServiceForNightOf(parisDateStr, schedule);
+  const hasEarlyMorningNightService =
+    Boolean(earlyMorningSpecialNight) || hasRegularNightServiceForNightOf(prevDate, schedule);
+
+  const specialPeriod = findSpecialPeriod(parisDateStr, schedule);
+  if (specialPeriod) {
+    return {
+      parisDate: parisDateStr,
+      dayOfWeek,
+      dayName,
+      serviceType: 'special',
+      serviceLabel: specialPeriod.label,
+      holidayName,
+      activeHubs: [...specialPeriod.activeHubs],
+      hasNightServiceTonight,
+      hasEarlyMorningNightService,
+      specialPeriodId: specialPeriod.id,
+      specialPeriodLabel: specialPeriod.label,
+      specialPeriodShortLabel: specialPeriod.shortLabel,
+      specialPeriodIcon: specialPeriod.icon,
+      specialPeriodDateRange: {
+        startDate: specialPeriod.startDate,
+        endDate: specialPeriod.endDate,
+      },
+      specialPeriodNote: specialPeriod.note,
+    };
+  }
 
   // Sunday OR French public holiday => "Dimanche et jours fériés"
   if (dayOfWeek === 0 || holidayName !== null) {
@@ -159,8 +243,8 @@ export function getServiceDayInfo(parisDateStr: string): ServiceDayInfo {
       serviceLabel: holidayName ? `Bank Holiday (${holidayName})` : 'Sunday Schedule',
       holidayName,
       activeHubs: ['denfert-rochereau'],
-      hasNightServiceTonight: false,
-      hasEarlyMorningNightService: dayOfWeek === 0, // Sat night -> Sun 00:00, 01:30, 03:00
+      hasNightServiceTonight,
+      hasEarlyMorningNightService,
     };
   }
 
@@ -173,8 +257,8 @@ export function getServiceDayInfo(parisDateStr: string): ServiceDayInfo {
       serviceLabel: 'Saturday Schedule',
       holidayName: null,
       activeHubs: ['denfert-rochereau'],
-      hasNightServiceTonight: true, // Sat night -> Sun early morning
-      hasEarlyMorningNightService: true, // Fri night -> Sat early morning
+      hasNightServiceTonight,
+      hasEarlyMorningNightService,
     };
   }
 
@@ -187,14 +271,14 @@ export function getServiceDayInfo(parisDateStr: string): ServiceDayInfo {
     serviceLabel: 'Weekday Schedule (Mon–Fri)',
     holidayName: null,
     activeHubs: ['pont-de-sevres', 'massy'],
-    hasNightServiceTonight: dayOfWeek === 5, // Friday night -> Sat 00:00, 01:30, 03:00
-    hasEarlyMorningNightService: false,
+    hasNightServiceTonight,
+    hasEarlyMorningNightService,
   };
 }
 
 /**
  * Build all SAVAC shuttle departures relevant to a given Europe/Paris date and optional direction,
- * merging any manual daily overrides (cancellations, delays, added shuttles) and night shuttles.
+ * merging any manual daily overrides (cancellations, delays, added shuttles), special periods, and night shuttles.
  */
 export function getShuttlesForDay(
   schedule: SavacScheduleData,
@@ -202,7 +286,11 @@ export function getShuttlesForDay(
   direction?: ShuttleDirection,
   override?: DailyScheduleOverride
 ): ResolvedShuttle[] {
-  const serviceInfo = getServiceDayInfo(parisDateStr);
+  const serviceInfo = getServiceDayInfo(parisDateStr, schedule);
+  const prevDate = addCalendarDays(parisDateStr, -1);
+  const specialPeriod = findSpecialPeriod(parisDateStr, schedule);
+  const earlyMorningSpecialNight = findSpecialNightOverride(prevDate, schedule);
+  const tonightSpecialNight = findSpecialNightOverride(parisDateStr, schedule);
   const results: ResolvedShuttle[] = [];
 
   const pushEntry = (
@@ -247,8 +335,12 @@ export function getShuttlesForDay(
     });
   };
 
-  // 1. Early-morning post-midnight shuttles on Saturday (from Fri night) and Sunday (from Sat night)
-  if (serviceInfo.hasEarlyMorningNightService) {
+  // 1. Early-morning post-midnight shuttles from previous night (special night override OR regular Fri/Sat night)
+  if (earlyMorningSpecialNight) {
+    for (const entry of earlyMorningSpecialNight.departures) {
+      pushEntry(entry, parisDateStr, true, false, earlyMorningSpecialNight.label);
+    }
+  } else if (hasRegularNightServiceForNightOf(prevDate, schedule)) {
     const nightEntries = schedule.departures.filter(
       (d) => d.servicePeriod === 'friday-saturday-night'
     );
@@ -257,16 +349,27 @@ export function getShuttlesForDay(
     }
   }
 
-  // 2. Main daytime service for today (weekday, saturday, or sunday-holiday)
-  const mainEntries = schedule.departures.filter(
-    (d) => d.servicePeriod === serviceInfo.serviceType
-  );
+  // 2. Main daytime service for today (special period OR weekday / saturday / sunday-holiday)
+  const mainEntries = specialPeriod
+    ? specialPeriod.departures
+    : schedule.departures.filter((d) => d.servicePeriod === serviceInfo.serviceType);
   for (const entry of mainEntries) {
     pushEntry(entry, parisDateStr, false);
   }
 
-  // 3. Tonight's post-midnight night shuttles (Friday evening -> Sat 00:00+, Saturday evening -> Sun 00:00+)
-  if (serviceInfo.hasNightServiceTonight) {
+  // 3. Tonight's post-midnight night shuttles (special night override OR regular Fri/Sat night)
+  if (tonightSpecialNight) {
+    const nextDate = addCalendarDays(parisDateStr, 1);
+    for (const entry of tonightSpecialNight.departures) {
+      pushEntry(
+        { ...entry, id: `${entry.id}-tonight` },
+        nextDate,
+        true,
+        false,
+        tonightSpecialNight.label
+      );
+    }
+  } else if (hasRegularNightServiceForNightOf(parisDateStr, schedule)) {
     const nextDate = addCalendarDays(parisDateStr, 1);
     const nightEntries = schedule.departures.filter(
       (d) => d.servicePeriod === 'friday-saturday-night'

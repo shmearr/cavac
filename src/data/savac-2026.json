@@ -1,7 +1,7 @@
 {
-  "version": "2026.1",
-  "sourceName": "Planning SAVAC-2026.pdf",
-  "updatedAt": "2026-01-01T00:00:00Z",
+  "version": "2026.2",
+  "sourceName": "Planning SAVAC-2026.pdf + Winter Break 2026–2027",
+  "updatedAt": "2026-12-15T00:00:00Z",
   "campus": {
     "name": "HEC Paris Campus",
     "address": "1 Rue de la Libération, 78350 Jouy-en-Josas",
@@ -100,5 +100,36 @@
     { "id": "ngt-dnr-h2c-0000", "hubId": "denfert-rochereau", "servicePeriod": "friday-saturday-night", "direction": "hub-to-campus", "departureTime": "00:00", "nominalArrivalTime": "00:40", "nominalDurationMinutes": 40 },
     { "id": "ngt-dnr-h2c-0130", "hubId": "denfert-rochereau", "servicePeriod": "friday-saturday-night", "direction": "hub-to-campus", "departureTime": "01:30", "nominalArrivalTime": "02:10", "nominalDurationMinutes": 40 },
     { "id": "ngt-dnr-h2c-0300", "hubId": "denfert-rochereau", "servicePeriod": "friday-saturday-night", "direction": "hub-to-campus", "departureTime": "03:00", "nominalArrivalTime": "03:40", "nominalDurationMinutes": 40 }
+  ],
+  "specialPeriods": [
+    {
+      "id": "winter-break-2026",
+      "label": "Winter Break Schedule",
+      "shortLabel": "Winter Break",
+      "icon": "snowflake",
+      "startDate": "2026-12-19",
+      "endDate": "2027-01-03",
+      "activeHubs": ["denfert-rochereau"],
+      "replacesRegularNightService": true,
+      "note": "Reduced Mon–Sun Denfert-Rochereau schedule (Dec 19 – Jan 3). Special New Year's Eve night shuttles run at 01:30 & 03:30 on Jan 1.",
+      "departures": [
+        { "id": "wb26-dnr-c2h-1100", "hubId": "denfert-rochereau", "servicePeriod": "special", "direction": "campus-to-hub", "departureTime": "11:00", "nominalArrivalTime": "11:50", "nominalDurationMinutes": 50 },
+        { "id": "wb26-dnr-c2h-1700", "hubId": "denfert-rochereau", "servicePeriod": "special", "direction": "campus-to-hub", "departureTime": "17:00", "nominalArrivalTime": "17:50", "nominalDurationMinutes": 50 },
+        { "id": "wb26-dnr-c2h-2230", "hubId": "denfert-rochereau", "servicePeriod": "special", "direction": "campus-to-hub", "departureTime": "22:30", "nominalArrivalTime": "23:10", "nominalDurationMinutes": 40 },
+        { "id": "wb26-dnr-h2c-1200", "hubId": "denfert-rochereau", "servicePeriod": "special", "direction": "hub-to-campus", "departureTime": "12:00", "nominalArrivalTime": "12:50", "nominalDurationMinutes": 50 },
+        { "id": "wb26-dnr-h2c-1800", "hubId": "denfert-rochereau", "servicePeriod": "special", "direction": "hub-to-campus", "departureTime": "18:00", "nominalArrivalTime": "18:50", "nominalDurationMinutes": 50 },
+        { "id": "wb26-dnr-h2c-2315", "hubId": "denfert-rochereau", "servicePeriod": "special", "direction": "hub-to-campus", "departureTime": "23:15", "nominalArrivalTime": "23:55", "nominalDurationMinutes": 40 }
+      ],
+      "nightOverrides": [
+        {
+          "nightOfDate": "2026-12-31",
+          "label": "New Year's Eve",
+          "departures": [
+            { "id": "wb26-nye-dnr-h2c-0130", "hubId": "denfert-rochereau", "servicePeriod": "special-night", "direction": "hub-to-campus", "departureTime": "01:30", "nominalArrivalTime": "02:10", "nominalDurationMinutes": 40 },
+            { "id": "wb26-nye-dnr-h2c-0330", "hubId": "denfert-rochereau", "servicePeriod": "special-night", "direction": "hub-to-campus", "departureTime": "03:30", "nominalArrivalTime": "04:10", "nominalDurationMinutes": 40 }
+          ]
+        }
+      ]
+    }
   ]
 }

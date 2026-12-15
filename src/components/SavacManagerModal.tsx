@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { getServiceDayInfo, getShuttlesForDay } from '@/lib/savac/schedule';
 import type { SavacScheduleData, ShuttleDirection } from '@/lib/savac/types';
-import { Bus, ExternalLink, MapPin, X } from 'lucide-react';
+import { Bus, ExternalLink, MapPin, Snowflake, X } from 'lucide-react';
 
 interface SavacScheduleModalProps {
   isOpen: boolean;
@@ -22,7 +22,7 @@ export function SavacManagerModal({
 }: SavacScheduleModalProps) {
   const [dirFilter, setDirFilter] = useState<'all' | ShuttleDirection>('all');
 
-  const serviceDay = useMemo(() => getServiceDayInfo(parisDate), [parisDate]);
+  const serviceDay = useMemo(() => getServiceDayInfo(parisDate, schedule), [parisDate, schedule]);
   const shuttles = useMemo(
     () =>
       getShuttlesForDay(
@@ -52,13 +52,26 @@ export function SavacManagerModal({
             <Bus className="h-5 w-5 shrink-0 text-sky-300" />
             <div className="min-w-0">
               <h2 className="text-sm sm:text-base font-extrabold">Today’s SAVAC Schedule</h2>
-              <p className="text-[11px] sm:text-xs text-sky-200 leading-snug">
-                {serviceDay.dayName.slice(0, 3)}, {parisDate} ·{' '}
-                {serviceDay.serviceType === 'weekday'
-                  ? 'Weekday'
-                  : serviceDay.serviceType === 'saturday'
-                    ? 'Saturday'
-                    : serviceDay.holidayName ?? 'Sunday'}
+              <p className="flex flex-wrap items-center gap-1.5 text-[11px] sm:text-xs text-sky-200 leading-snug">
+                <span>
+                  {serviceDay.dayName.slice(0, 3)}, {parisDate} ·
+                </span>
+                {serviceDay.serviceType === 'special' ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-cyan-400/25 px-2 py-0.5 text-[11px] font-bold text-cyan-100 ring-1 ring-cyan-300/40">
+                    {serviceDay.specialPeriodIcon === 'snowflake' && (
+                      <Snowflake className="h-3 w-3 shrink-0 text-cyan-200" />
+                    )}
+                    {serviceDay.specialPeriodShortLabel ?? serviceDay.serviceLabel}
+                  </span>
+                ) : (
+                  <span>
+                    {serviceDay.serviceType === 'weekday'
+                      ? 'Weekday'
+                      : serviceDay.serviceType === 'saturday'
+                        ? 'Saturday'
+                        : serviceDay.holidayName ?? 'Sunday'}
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -74,6 +87,30 @@ export function SavacManagerModal({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          {/* Special Period Notice Banner (e.g., Winter Break) */}
+          {serviceDay.serviceType === 'special' && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-sky-200 bg-sky-50/90 px-3.5 py-3 text-xs text-sky-950">
+              {serviceDay.specialPeriodIcon === 'snowflake' && (
+                <Snowflake className="mt-0.5 h-4 w-4 shrink-0 text-sky-600" />
+              )}
+              <div className="space-y-0.5">
+                <p className="font-bold text-sky-900">
+                  {serviceDay.specialPeriodLabel ?? serviceDay.serviceLabel}
+                  {serviceDay.specialPeriodDateRange && (
+                    <span className="ml-1.5 font-semibold text-sky-700">
+                      ({serviceDay.specialPeriodDateRange.startDate} → {serviceDay.specialPeriodDateRange.endDate})
+                    </span>
+                  )}
+                </p>
+                {serviceDay.specialPeriodNote && (
+                  <p className="text-[11px] text-sky-800/90 leading-relaxed">
+                    {serviceDay.specialPeriodNote}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Active Hubs Stop Details */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {serviceDay.activeHubs.map((hubId) => {
@@ -173,7 +210,7 @@ export function SavacManagerModal({
                         </span>
                         {s.isNightShuttle && (
                           <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-800">
-                            Night ({s.departureDate.slice(5)})
+                            {s.note ? `${s.note} Night` : 'Night'} ({s.departureDate.slice(5)})
                           </span>
                         )}
                       </div>
