@@ -475,7 +475,10 @@ export async function planMultimodalRoutes(req: RoutePlanRequest): Promise<Route
               totalElapsedSeconds: activeTravelSeconds,
               activeTravelSeconds,
               earlyArrivalMinutes: Math.max(0, earlyMin),
-              citymapperUrl: buildCitymapperDirectionsUrl(hubPoint, req.destination),
+              citymapperUrl: buildCitymapperDirectionsUrl(hubPoint, req.destination, {
+                type: 'depart',
+                timeIso: transitStartIso,
+              }),
               googleMapsDrivingUrl: driving.googleMapsDirUrl,
             };
           }
@@ -503,7 +506,10 @@ export async function planMultimodalRoutes(req: RoutePlanRequest): Promise<Route
             journeyEndIso: bestTransit.endTimeIso,
             totalElapsedSeconds,
             activeTravelSeconds,
-            citymapperUrl: buildCitymapperDirectionsUrl(hubPoint, req.destination),
+            citymapperUrl: buildCitymapperDirectionsUrl(hubPoint, req.destination, {
+              type: 'depart',
+              timeIso: transitStartIso,
+            }),
             googleMapsDrivingUrl: driving.googleMapsDirUrl,
           };
         } else {
@@ -577,7 +583,10 @@ export async function planMultimodalRoutes(req: RoutePlanRequest): Promise<Route
             totalElapsedSeconds,
             activeTravelSeconds,
             earlyArrivalMinutes: earlyMin,
-            citymapperUrl: buildCitymapperDirectionsUrl(req.destination, hubPoint),
+            citymapperUrl: buildCitymapperDirectionsUrl(req.destination, hubPoint, {
+              type: 'arrive',
+              timeIso: new Date(targetHubArrivalMs).toISOString(),
+            }),
             googleMapsDrivingUrl: driving.googleMapsDirUrl,
           };
         }
@@ -592,7 +601,10 @@ export async function planMultimodalRoutes(req: RoutePlanRequest): Promise<Route
     Promise.all(savacPromises),
   ]);
 
-  const directCitymapperUrl = buildCitymapperDirectionsUrl(directFrom, directTo);
+  const directCitymapperUrl = buildCitymapperDirectionsUrl(directFrom, directTo, {
+    type: timeType === 'arrive-by' ? 'arrive' : 'depart',
+    timeIso: targetDate.toISOString(),
+  });
 
   // Filter & rank Pure Public Transit options
   const unfilteredPublic: PureTransitItinerary[] = rawPureItins
