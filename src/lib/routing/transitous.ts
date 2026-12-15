@@ -254,8 +254,36 @@ interface RawTransitousItinerary {
   legs?: RawTransitousLeg[];
 }
 
+export const LOCAL_TRANSIT_MODES =
+  'SUBWAY,TRAM,BUS,SUBURBAN,REGIONAL_RAIL,REGIONAL_FAST_RAIL,FERRY';
+
+const LONG_DISTANCE_RAW_MODES = new Set([
+  'HIGHSPEED_RAIL',
+  'LONG_DISTANCE',
+  'NIGHT_RAIL',
+  'COACH',
+  'AIRPLANE',
+]);
+
+const LONG_DISTANCE_ROUTE_RE =
+  /\b(TGV|INOUI|OUIGO|EUROSTAR|THALYS|INTERCIT[EÉ]S|LYRIA|ICE)\b/i;
+
+export function isLongDistanceOrIntercityLeg(leg: {
+  mode?: string;
+  routeShortName?: string;
+  routeLongName?: string;
+}): boolean {
+  if (leg.mode && LONG_DISTANCE_RAW_MODES.has(leg.mode.toUpperCase())) {
+    return true;
+  }
+  const label = `${leg.routeShortName ?? ''} ${leg.routeLongName ?? ''}`;
+  return LONG_DISTANCE_ROUTE_RE.test(label);
+}
+
 /**
  * Query Transitous (MOTIS 2) for public transport itineraries in Paris / Île-de-France.
+ * Restricts to local/regional commuter transit (Metro, RER, Transilien, Tram, Bus, Ferry)
+ * so long-distance reservation trains like TGV INOUI from Massy TGV are never suggested.
  */
 export async function planTransit(options: {
   from: GeoPoint;
@@ -285,6 +313,7 @@ export async function planTransit(options: {
     time: quantizedTimeIso,
     arriveBy: String(arriveBy),
     numItineraries: String(numItineraries),
+    transitModes: LOCAL_TRANSIT_MODES,
   });
 
   const userAgent = getTransitousUserAgent();
@@ -315,7 +344,14 @@ export async function planTransit(options: {
       const rawList = data.itineraries ?? [];
 
       const itineraries: TransitItinerary[] = rawList
-        .filter((it) => it.startTime && it.endTime && Array.isArray(it.legs) && it.legs.length > 0)
+        .filter(
+          (it) =>
+            it.startTime &&
+            it.endTime &&
+            Array.isArray(it.legs) &&
+            it.legs.length > 0 &&
+            !it.legs.some((l) => isLongDistanceOrIntercityLeg(l))
+        )
         .map((it) => {
           const legs: TransitLeg[] = (it.legs ?? []).map((l) => {
             const mode = normalizeMode(l.mode);

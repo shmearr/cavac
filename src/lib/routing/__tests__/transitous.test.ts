@@ -3,7 +3,9 @@ import {
   BAN_GEOCODAGE_BASE,
   formatOsmCategory,
   getTransitousUserAgent,
+  isLongDistanceOrIntercityLeg,
   isStrictlyInParisRegion,
+  LOCAL_TRANSIT_MODES,
   mapPhotonFeature,
   mergeAndRankPlaceSuggestions,
 } from '../transitous';
@@ -538,5 +540,39 @@ describe('mergeAndRankPlaceSuggestions', () => {
     });
 
     expect(merged[0].id).toBe('tr-olympia');
+  });
+});
+
+describe('Local transit mode filtering (excludes TGV / long-distance rail)', () => {
+  it('excludes HIGHSPEED_RAIL and LONG_DISTANCE from LOCAL_TRANSIT_MODES while keeping RER/Transilien/Metro/Tram/Bus', () => {
+    const modes = LOCAL_TRANSIT_MODES.split(',');
+    expect(modes).toContain('SUBWAY');
+    expect(modes).toContain('REGIONAL_RAIL');
+    expect(modes).toContain('SUBURBAN');
+    expect(modes).toContain('TRAM');
+    expect(modes).toContain('BUS');
+    expect(modes).not.toContain('HIGHSPEED_RAIL');
+    expect(modes).not.toContain('LONG_DISTANCE');
+    expect(modes).not.toContain('COACH');
+  });
+
+  it('flags TGV INOUI, OUIGO, Intercités, and high-speed rail legs as long-distance', () => {
+    expect(
+      isLongDistanceOrIntercityLeg({ mode: 'HIGHSPEED_RAIL', routeShortName: 'TGV INOUI 8404' })
+    ).toBe(true);
+    expect(
+      isLongDistanceOrIntercityLeg({ mode: 'REGIONAL_RAIL', routeShortName: 'OUIGO 7612' })
+    ).toBe(true);
+    expect(
+      isLongDistanceOrIntercityLeg({ mode: 'LONG_DISTANCE', routeShortName: 'IC 3604' })
+    ).toBe(true);
+  });
+
+  it('allows normal Île-de-France commuter lines (RER B, Transilien N, Metro 4, Tram T12, Bus 6132)', () => {
+    expect(isLongDistanceOrIntercityLeg({ mode: 'REGIONAL_RAIL', routeShortName: 'B' })).toBe(false);
+    expect(isLongDistanceOrIntercityLeg({ mode: 'REGIONAL_RAIL', routeShortName: 'N' })).toBe(false);
+    expect(isLongDistanceOrIntercityLeg({ mode: 'SUBWAY', routeShortName: '4' })).toBe(false);
+    expect(isLongDistanceOrIntercityLeg({ mode: 'TRAM', routeShortName: 'T12' })).toBe(false);
+    expect(isLongDistanceOrIntercityLeg({ mode: 'BUS', routeShortName: '6132' })).toBe(false);
   });
 });
